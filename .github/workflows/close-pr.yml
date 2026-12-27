@@ -1,0 +1,41 @@
+name: Auto-close Pull Requests
+
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  close-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comment and close pull request
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pull_number = context.payload.pull_request.number;
+
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: pull_number,
+              body: [
+                '관심을 가져주셔서 감사합니다.',
+                '',
+                '이 저장소는 개인 배포용 프로젝트로 외부 Pull Request 및 Issue를 받지 않습니다.',
+                '본 PR은 자동으로 종료됩니다.',
+                '',
+                '---',
+                'Thank you for your interest. This is a personal distribution repository and does not accept external pull requests or issues. This PR has been automatically closed.'
+              ].join('\n')
+            });
+
+            await github.rest.pulls.update({
+              owner,
+              repo,
+              pull_number,
+              state: 'closed'
+            });
