@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>남성 생리 회복 &amp; 최적 사정 주기 계산기</title>
+  <meta name="description" content="WHO 정액검사 매뉴얼과 비뇨의학 학술 문헌을 참고해 나이·신체 정보·생활 습관 및 마지막 사정 일시를 바탕으로 정액량 회복, 불응기 해소, 예상 쾌감도 레벨미터를 시뮬레이션하는 참고용 의학적 생리 계산기입니다. 모든 데이터는 브라우저 안에서만 처리됩니다." />
+  <meta name="theme-color" content="#0f766e" />
+
+  <!-- Open Graph / Link Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="남성 생리 회복 &amp; 최적 사정 주기 계산기 (의학적 생리 참고 도구)" />
+  <meta property="og:description" content="나이·신체 상태·마지막 사정 일시로 정액량 충전 곡선, 발기·신경 회복률, 예상 쾌감도 레벨미터를 계산합니다. 서버 전송 없는 100% 로컬 계산기." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="남성 생리 회복 &amp; 최적 사정 주기 계산기" />
+  <meta name="twitter:description" content="WHO 및 비뇨의학 문헌 기반 참고용 의학적 생리 계산기 (100% 브라우저 로컬 처리)" />
+
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f766e'/%3E%3Cpath d='M32 16v32M16 32h32' stroke='white' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <!-- Early theme boot to prevent flash -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('med_recovery_theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f3f6f9;
+      --content: #f8fafc;
+      --card: #ffffff;
+      --border: #d7e0ea;
+      --card-border: #e6ecf3;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #0f766e;
+      --primary-hover: #0d625c;
+      --primary-foreground: #ffffff;
+      --secondary: #e7eef4;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-2: #2563eb;
+      --chart-3: #7c3aed;
+      --chart-4: #db2777;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.03);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --background: #0b1120;
+        --content: #11192a;
+        --card: #162033;
+        --border: #2a394f;
+        --card-border: #223047;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --primary: #14b8a6;
+        --primary-hover: #2dd4bf;
+        --primary-foreground: #042f2e;
+        --secondary: #1e2a3f;
+        --success: #34d399;
+        --warning: #fbbf24;
+        --error: #f87171;
+        --chart-2: #60a5fa;
+        --chart-3: #a78bfa;
+        --chart-4: #f472b6;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 18px rgba(0, 0, 0, 0.2);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --background: #0b1120;
+      --content: #11192a;
+      --card: #162033;
+      --border: #2a394f;
+      --card-border: #223047;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --primary-foreground: #042f2e;
+      --secondary: #1e2a3f;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --chart-2: #60a5fa;
+      --chart-3: #a78bfa;
+      --chart-4: #f472b6;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding: 28px 24px 48px;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 20px 22px;
+      }
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .muted { color: var(--muted-foreground); }
+    .text-primary { color: var(--primary); }
+    .text-success { color: var(--success); }
+    .text-warning { color: var(--warning); }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 13.5px; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+
+    /* Header */
+    .header-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-info {
+      flex: 1 1 320px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-outline {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      color: var(--muted-foreground);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+
+    @media (min-width: 640px) {
+      h1 { font-size: 25px; }
+    }
+
+    .header-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted-foreground);
+      line-height: 1.55;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .notice-bar {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+      line-height: 1.55;
+    }
+
+    .notice-bar p { margin: 0; }
+    .notice-bar strong { color: var(--foreground); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--secondary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-sm {
+      padding: 6px 8px;
+      font-weight: 500;
+    }
+
+    .btn-toggle.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-foreground);
+      font-weight: 700;
+    }
+
+    .btn-toggle.active:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 980px) {
+      .main-grid {
+        grid-template-columns: 360px 1fr;
+      }
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title-lg {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--secondary);
+      color: var(--foreground);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-foreground);
+    }
+
+    .divider-top {
+      padding-top: 12px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    input[type="datetime-local"],
+    input[type="number"],
+    select {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      padding: 8px 11px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="datetime-local"],
+    input[type="number"] {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="datetime-local"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      cursor: pointer;
+      accent-color: var(--primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .bmi-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    /* Hero Card */
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero-kicker {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-foreground);
+      letter-spacing: 0.02em;
+    }
+
+    .hero-time {
+      margin: 4px 0 4px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    @media (min-width: 640px) {
+      .hero-time { font-size: 29px; }
+    }
+
+    .hero-sub {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .hero-status {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .hero-status { align-items: flex-end; }
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .countdown {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    @media (min-width: 640px) {
+      .timeline-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .stage-box {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .stage-box.stage-opt {
+      border: 2px solid var(--primary);
+    }
+
+    .stage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      gap: 6px;
+    }
+
+    .stage-val {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .stage-desc {
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    /* Level Meter */
+    .meter-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .meter-grid {
+        grid-template-columns: 250px 1fr;
+      }
+    }
+
+    .gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .gauge-svg {
+      width: 100%;
+      max-width: 250px;
+      height: auto;
+    }
+
+    .gauge-arc {
+      transition: stroke-dashoffset 0.4s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.25s ease;
+    }
+
+    .segments {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+    }
+
+    .level-seg {
+      height: 16px;
+      border-radius: 4px;
+      background: var(--secondary);
+      transition: background-color 0.25s ease, opacity 0.2s ease;
+    }
+
+    .sub-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 5px;
+      gap: 8px;
+    }
+
+    .bar-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 9999px;
+      background: var(--secondary);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+    }
+
+    .sim-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .verdict-box {
+      margin-top: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      padding: 11px 14px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--muted-foreground);
+    }
+
+    .verdict-box strong { color: var(--foreground); }
+
+    /* Chart */
+    .chart-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-line {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .legend-band {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid var(--primary);
+      background: color-mix(in srgb, var(--primary) 16%, transparent);
+      display: inline-block;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    #recovery-chart {
+      width: 100%;
+      min-width: 440px;
+      height: auto;
+      display: block;
+      user-select: none;
+      cursor: crosshair;
+    }
+
+    /* Info Two-Column Grid */
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 720px) {
+      .two-col-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .clean-list {
+      list-style: none;
+      margin: 10px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--muted-foreground);
+    }
+
+    .clean-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .clean-list strong { color: var(--foreground); }
+
+    /* Accordion */
+    details summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    details summary::-webkit-details-marker { display: none; }
+
+    .chev {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      transition: transform 0.2s ease;
+    }
+
+    details[open] .chev {
+      transform: rotate(180deg);
+    }
+
+    .details-body {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--card-border);
+      font-size: 12.5px;
+      color: var(--muted-foreground);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ref-box {
+      border-radius: 12px;
+      background: var(--content);
+      border: 1px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ref-box strong { color: var(--foreground); }
+
+    .ref-links {
+      margin: 4px 0 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ref-links a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .ref-links a:hover {
+      text-decoration: underline;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted-foreground);
+      padding: 6px 0 0;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <header class="card header-card">
+      <div class="header-top">
+        <div class="header-info">
+          <div class="badge-row">
+            <span class="badge-primary">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+                <path d="M12 3v18M3 12h18" />
+              </svg>
+              의학적 생리 계산기
+            </span>
+            <span class="badge-outline">비뇨의학·생식의학 문헌 참고</span>
+            <span class="badge-outline">만 18세 이상 성인용</span>
+          </div>
+          <h1>남성 생리 회복 &amp; 최적 사정 주기 계산기</h1>
+          <p class="header-desc">
+            나이·신체 상태·생활 습관과 마지막 사정 일시를 바탕으로 정액량 재생 곡선, 발기·신경내분비 회복, 예상 쾌감 만족도를 계산해 다음 최적 타이밍을 안내합니다.
+          </p>
+        </div>
+
+        <div class="header-actions">
+          <button id="btn-theme" type="button" class="btn" aria-label="화면 테마 전환">
+            <span id="theme-icon" aria-hidden="true">◐</span>
+            <span id="theme-label">테마</span>
+          </button>
+          <button id="btn-reset" type="button" class="btn">기본값 초기화</button>
+        </div>
+      </div>
+
+      <div class="notice-bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:2px; color:var(--warning);" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 8v4M12 16h.01" />
+        </svg>
+        <p>
+          <strong>의학적·개인정보 고지:</strong>
+          본 도구는 WHO 정액검사 매뉴얼 및 비뇨의학 학술 문헌에 기반한 <strong>참고용 의학 생리 계산기</strong>입니다. 실제 정액량·불응기·만족도는 개인차가 크며 질환의 진단·치료를 대체하지 않습니다. 입력한 모든 정보는 <strong>브라우저 로컬(`localStorage`)에만 저장</strong>되며 외부 서버로 절대 전송되지 않습니다.
+        </p>
+      </div>
+    </header>
+
+    <!-- Main Grid -->
+    <div class="main-grid">
+
+      <!-- Left: Inputs -->
+      <aside class="col-stack">
+        <!-- 1. Last Ejaculation -->
+        <section class="card field-group">
+          <div class="section-title-row">
+            <h2 class="section-title"><span class="step-num">1</span>마지막 사정(자위) 기록</h2>
+            <span id="elapsed-badge" class="text-xs mono muted">--</span>
+          </div>
+
+          <div class="field">
+            <label for="last-time" class="field-label">마지막 자위/사정 일시</label>
+            <input id="last-time" type="datetime-local" />
+          </div>
+
+          <div class="grid-4">
+            <button type="button" data-preset-hours="0" class="btn btn-sm preset-btn">방금 전</button>
+            <button type="button" data-preset-hours="12" class="btn btn-sm preset-btn">12시간 전</button>
+            <button type="button" data-preset-hours="24" class="btn btn-sm preset-btn">1일 전</button>
+            <button type="button" data-preset-hours="72" class="btn btn-sm preset-btn">3일 전</button>
+          </div>
+
+          <div class="field divider-top">
+            <span class="field-label">최근 24시간 내 누적 사정 횟수</span>
+            <div class="grid-3" role="radiogroup" aria-label="최근 24시간 누적 사정 횟수">
+              <button type="button" data-recent-count="1" class="btn btn-sm btn-toggle recent-btn">1회</button>
+              <button type="button" data-recent-count="2" class="btn btn-sm btn-toggle recent-btn">2회</button>
+              <button type="button" data-recent-count="3" class="btn btn-sm btn-toggle recent-btn">3회 이상</button>
+            </div>
+          </div>
+
+          <div class="field divider-top">
+            <span class="field-label">최적화 목표 모드</span>
+            <div class="grid-3" role="radiogroup" aria-label="최적화 목표 모드">
+              <button type="button" data-goal="balanced" class="btn btn-sm btn-toggle goal-btn">균형 최적</button>
+              <button type="button" data-goal="peak" class="btn btn-sm btn-toggle goal-btn">최대 쾌감</button>
+              <button type="button" data-goal="prostate" class="btn btn-sm btn-toggle goal-btn">전립선 균형</button>
+            </div>
+            <p id="goal-desc" class="text-xs muted" style="margin:2px 0 0; line-height:1.45;"></p>
+          </div>
+        </section>
+
+        <!-- 2. Body Metrics -->
+        <section class="card field-group">
+          <div class="section-title-row">
+            <h2 class="section-title"><span class="step-num">2</span>나이 및 신체 정보</h2>
+            <span id="bmi-badge" class="bmi-badge">BMI --</span>
+          </div>
+
+          <div class="field">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <label for="age" class="field-label">만 나이 (성인 기준)</label>
+              <span class="mono font-bold"><span id="age-val">28</span>세</span>
+            </div>
+            <input id="age" type="range" min="18" max="75" value="28" />
+            <div class="range-labels">
+              <span>18세</span><span>35세</span><span>55세</span><span>75세</span>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="height" class="field-label">키 (cm)</label>
+              <input id="height" type="number" min="140" max="220" step="1" value="175" />
+            </div>
+            <div class="field">
+              <label for="weight" class="field-label">몸무게 (kg)</label>
+              <input id="weight" type="number" min="40" max="160" step="1" value="72" />
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Lifestyle -->
+        <section class="card field-group">
+          <h2 class="section-title"><span class="step-num">3</span>컨디션 &amp; 생활 습관</h2>
+
+          <div class="field">
+            <label for="exercise" class="field-label">주간 운동 빈도 (유산소·근력)</label>
+            <select id="exercise">
+              <option value="0">거의 안 함 (주 0회)</option>
+              <option value="1">가끔 함 (주 1~2회)</option>
+              <option value="2" selected>규칙적 (주 3~4회)</option>
+              <option value="3">활발함 (주 5회 이상)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="sleep" class="field-label">평균 수면 시간</label>
+            <select id="sleep">
+              <option value="0">매우 부족 (5시간 미만)</option>
+              <option value="1">다소 부족 (5~6시간)</option>
+              <option value="2" selected>적정 (7~8시간)</option>
+              <option value="3">충분 (8시간 이상)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="stress" class="field-label">최근 스트레스·피로도</label>
+            <select id="stress">
+              <option value="0">낮음 (여유로움)</option>
+              <option value="1" selected>보통</option>
+              <option value="2">높음 (피로 누적)</option>
+              <option value="3">매우 높음 (과로·수면질 저하)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="hydration" class="field-label">일일 수분 섭취량</label>
+            <select id="hydration">
+              <option value="0">부족 (1L 미만)</option>
+              <option value="1" selected>보통 (1~1.8L)</option>
+              <option value="2">충분 (1.8L 이상)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="substance" class="field-label">흡연 · 음주 습관</label>
+            <select id="substance">
+              <option value="0" selected>비흡연 · 절주</option>
+              <option value="1">비흡연 · 주 1~2회 음주</option>
+              <option value="2">잦은 음주 (주 3회 이상)</option>
+              <option value="3">흡연자 (니코틴 혈관수축 반영)</option>
+            </select>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Right: Results -->
+      <main class="col-stack">
+        <!-- Hero Recommendation -->
+        <section class="card">
+          <div class="hero-top">
+            <div style="min-width:0;">
+              <p class="hero-kicker">다음 최적 자위(사정) 권장 일시</p>
+              <div id="optimal-datetime" class="hero-time mono">--</div>
+              <p id="optimal-sub" class="hero-sub"></p>
+            </div>
+            <div class="hero-status">
+              <span id="status-pill" class="status-pill">계산 중</span>
+              <div id="countdown-text" class="countdown mono">--</div>
+            </div>
+          </div>
+
+          <div class="timeline-grid">
+            <div class="stage-box">
+              <div class="stage-head">
+                <span class="muted font-medium">최소 권장 시점</span>
+                <span class="mono muted" id="min-hours-label">--</span>
+              </div>
+              <div class="stage-val mono" id="min-datetime">--</div>
+              <div class="stage-desc">기본 발기력 회복 · 예상 75점+</div>
+            </div>
+
+            <div class="stage-box stage-opt">
+              <div class="stage-head">
+                <span class="text-primary font-bold">★ 최적 권장 시점</span>
+                <span class="mono font-semibold text-primary" id="opt-hours-label">--</span>
+              </div>
+              <div class="stage-val mono" id="opt-datetime-mini">--</div>
+              <div class="stage-desc" id="opt-score-caption">균형 만족도 피크 구간</div>
+            </div>
+
+            <div class="stage-box">
+              <div class="stage-head">
+                <span class="muted font-medium">정액 최대 포화 (WHO)</span>
+                <span class="mono muted" id="max-hours-label">--</span>
+              </div>
+              <div class="stage-val mono" id="max-datetime">--</div>
+              <div class="stage-desc">금욕 5~7일 기준 최대치 근접</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pleasure Level Meter -->
+        <section class="card">
+          <div class="section-title-row" style="flex-wrap:wrap;">
+            <div>
+              <h2 class="section-title-lg">예상 쾌감 &amp; 만족도 레벨미터</h2>
+              <p class="text-xs muted" style="margin:2px 0 0;">정액량 충전 · 발기/신경 회복 · 도파민 민감도를 종합한 생리적 추정 지수입니다.</p>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button id="btn-sim-now" type="button" class="btn btn-sm">현재 시점</button>
+              <button id="btn-sim-opt" type="button" class="btn btn-sm btn-primary">최적 시점</button>
+            </div>
+          </div>
+
+          <div class="meter-grid">
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 240 142" class="gauge-svg" role="img" aria-label="예상 쾌감 만족도 게이지">
+                <path d="M 28 118 A 92 92 0 0 1 212 118" fill="none" stroke="var(--border)" stroke-width="18" stroke-linecap="round" />
+                <path id="gauge-arc" d="M 28 118 A 92 92 0 0 1 212 118" fill="none" stroke="var(--primary)" stroke-width="18" stroke-linecap="round" stroke-dasharray="289.03" stroke-dashoffset="289.03" class="gauge-arc" />
+                <text x="20" y="136" font-size="12" fill="var(--muted-foreground)" text-anchor="middle">0</text>
+                <text x="120" y="18" font-size="12" fill="var(--muted-foreground)" text-anchor="middle">50</text>
+                <text x="220" y="136" font-size="12" fill="var(--muted-foreground)" text-anchor="middle">100</text>
+                <text id="gauge-score" x="120" y="96" font-size="36" font-weight="800" fill="var(--foreground)" text-anchor="middle" style="font-variant-numeric: tabular-nums;">--</text>
+                <text id="gauge-level-text" x="120" y="118" font-size="13" font-weight="700" fill="var(--primary)" text-anchor="middle">--</text>
+              </svg>
+              <div class="text-xs muted mono" id="sim-time-readout"></div>
+            </div>
+
+            <div>
+              <div class="bar-head">
+                <span class="font-semibold">쾌감 레벨미터 (Lv.1 ~ Lv.5)</span>
+                <span id="meter-comparison" class="mono muted"></span>
+              </div>
+              <div id="level-segments" class="segments" aria-label="쾌감 10단계 미터">
+                <div class="level-seg"></div><div class="level-seg"></div><div class="level-seg"></div><div class="level-seg"></div><div class="level-seg"></div>
+                <div class="level-seg"></div><div class="level-seg"></div><div class="level-seg"></div><div class="level-seg"></div><div class="level-seg"></div>
+              </div>
+              <div class="range-labels" style="margin-top:5px;">
+                <span>고갈(피로)</span><span>낮음</span><span>보통</span><span>좋음</span><span>최상/피크</span>
+              </div>
+
+              <div class="sub-bars">
+                <div>
+                  <div class="bar-head">
+                    <span class="bar-label"><span class="dot" style="background:var(--chart-2);"></span>정액량 충전률 (추정 사정량)</span>
+                    <span id="vol-readout" class="mono font-semibold">--</span>
+                  </div>
+                  <div class="bar-track"><div id="vol-bar" class="bar-fill" style="width:0%; background:var(--chart-2);"></div></div>
+                </div>
+                <div>
+                  <div class="bar-head">
+                    <span class="bar-label"><span class="dot" style="background:var(--chart-3);"></span>발기 · 신경내분비 회복률 (불응기 해소)</span>
+                    <span id="erect-readout" class="mono font-semibold">--</span>
+                  </div>
+                  <div class="bar-track"><div id="erect-bar" class="bar-fill" style="width:0%; background:var(--chart-3);"></div></div>
+                </div>
+                <div>
+                  <div class="bar-head">
+                    <span class="bar-label"><span class="dot" style="background:var(--chart-4);"></span>도파민 · 민감도 회복률</span>
+                    <span id="sens-readout" class="mono font-semibold">--</span>
+                  </div>
+                  <div class="bar-track"><div id="sens-bar" class="bar-fill" style="width:0%; background:var(--chart-4);"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sim-box">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; font-size:12px;">
+              <label for="sim-hours" class="muted font-medium">경과 시간 시뮬레이터 (슬라이더를 움직여 시간대별 예상 쾌감 비교)</label>
+              <span id="sim-slider-label" class="mono font-bold">--</span>
+            </div>
+            <input id="sim-hours" type="range" min="0" max="168" step="1" value="48" />
+            <div class="range-labels mono">
+              <span>0h</span><span>24h (1일)</span><span>48h (2일)</span><span>72h (3일)</span><span>120h (5일)</span><span>168h (7일)</span>
+            </div>
+          </div>
+
+          <div id="verdict-box" class="verdict-box"></div>
+        </section>
+
+        <!-- Recovery Curve Chart -->
+        <section class="card">
+          <div class="chart-head">
+            <div>
+              <h2 class="section-title-lg">7일(168시간) 생리 회복 곡선</h2>
+              <p class="text-xs muted" style="margin:2px 0 0;">그래프를 클릭하거나 드래그하면 해당 시점의 수치를 바로 미리 볼 수 있습니다.</p>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-line" style="background:var(--primary);"></span>종합 쾌감</span>
+              <span class="legend-item"><span class="legend-line" style="background:var(--chart-2);"></span>정액량</span>
+              <span class="legend-item"><span class="legend-line" style="background:var(--chart-3);"></span>발기·신경</span>
+              <span class="legend-item"><span class="legend-band"></span>WHO 2~7일</span>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <svg id="recovery-chart" viewBox="0 0 680 260" role="img" aria-label="168시간 생리 회복 곡선 그래프"></svg>
+          </div>
+        </section>
+
+        <!-- Factor Analysis & Guide -->
+        <div class="two-col-grid">
+          <section class="card">
+            <h3 class="section-title">내 신체·생활 요인 분석</h3>
+            <ul id="factor-list" class="clean-list"></ul>
+          </section>
+          <section class="card">
+            <h3 class="section-title">회복 &amp; 만족도 관리 의학 가이드</h3>
+            <ul class="clean-list">
+              <li><span class="text-primary font-bold">•</span><span><strong>과도한 단기 반복 피하기:</strong> 24시간 내 잦은 사정은 정낭액·전립선액 보충 시간을 줄이고 프로락틴을 누적시켜 발기 유지력과 쾌감을 떨어뜨립니다.</span></li>
+              <li><span class="text-primary font-bold">•</span><span><strong>수면·유산소 운동:</strong> 깊은 수면은 테스토스테론 합성 피크를 회복시키며, 규칙적인 유산소 운동은 골반 혈관 내피기능(NO 생성)을 개선합니다.</span></li>
+              <li><span class="text-primary font-bold">•</span><span><strong>과도한 금욕의 트레이드오프:</strong> 정액량은 5~7일경 포화되지만, 그 이상 장기간 배출하지 않으면 정자 운동성 저하·산화스트레스 증가가 동반될 수 있습니다.</span></li>
+              <li><span class="text-primary font-bold">•</span><span><strong>진료가 필요한 신호:</strong> 충분한 휴식 후에도 발기부전이 3개월 이상 지속되거나 사정 시 통증·혈정액증이 나타나면 비뇨의학과 전문의 진료가 필요합니다.</span></li>
+            </ul>
+          </section>
+        </div>
+
+        <!-- References Accordion -->
+        <section class="card">
+          <details>
+            <summary>
+              <span>의학적 계산 근거 및 참고 문헌 보기</span>
+              <span class="chev">▼</span>
+            </summary>
+            <div class="details-body">
+              <div class="two-col-grid">
+                <div class="ref-box">
+                  <strong>1. 정액량 회복 역학 (지수 포화 모델)</strong>
+                  <span>정낭액·전립선액 보충은 지수 포화 곡선 <span class="mono" style="color:var(--foreground);">V(t) = Vmax × (1 - (1 - r₀) × e^(-t/τv))</span>으로 근사합니다. 1일(24h) 대비 3~5일 금욕 시 평균 정액량이 약 0.8~1.2mL 증가하는 임상 경향을 반영했습니다.</span>
+                </div>
+                <div class="ref-box">
+                  <strong>2. 연령별 불응기(PERT) · 신경내분비 회복</strong>
+                  <span>사정 직후 급증하는 프로락틴·세로토닌 및 도파민 회복 지연을 연령(30세 이후 테스토스테론 완만 감소), BMI, 수면, 스트레스, 흡연/음주 보정 계수로 반영했습니다.</span>
+                </div>
+              </div>
+
+              <div>
+                <strong style="color:var(--foreground);">참고 학술 근거</strong>
+                <ul class="ref-links">
+                  <li>
+                    <strong>WHO Laboratory Manual for the Examination and Processing of Human Semen (6th ed., 2021)</strong> — 표준 금욕 기간 2~7일(48~168시간) 및 정상 정액량 하한 기준(약 1.4~1.5mL).
+                    <a href="https://www.who.int/publications/i/item/9789240030787" target="_blank" rel="noopener noreferrer">WHO 공식 페이지</a>
+                  </li>
+                  <li>
+                    <strong>Rider JR, et al. (2016), <em>European Urology</em></strong> — 약 31,900명 전향적 코호트(HPFS)에서 월 21회 이상 사정군이 월 4~7회군 대비 전립선암 진단 위험 약 19~22% 낮음(관찰 상관관계).
+                    <a href="https://doi.org/10.1016/j.eururo.2016.03.027" target="_blank" rel="noopener noreferrer">DOI: 10.1016/j.eururo.2016.03.027</a>
+                  </li>
+                  <li>
+                    <strong>단기 vs 장기 금욕 메타분석 &amp; 비뇨의학 불응기(PERT) 문헌</strong> — 1일 금욕 시 정액량은 최저, 5~7일경 최대 포화, 7일 초과 시 정자 운동성 저하 및 DNA 단편화 증가. 사정 후 불응기는 연령 증가와 심혈관 상태에 따라 점진적으로 연장됨.
+                  </li>
+                </ul>
+              </div>
+
+              <div class="ref-box">
+                <span><strong>모델 파라미터 현재값:</strong> <span id="model-debug" class="mono"></span></span>
+              </div>
+            </div>
+          </details>
+        </section>
+      </main>
+    </div>
+
+    <footer>
+      본 도구는 만 18세 이상 성인을 위한 교육·참고 목적의 의학적 생리 계산기이며 의료 행위·진단을 대체하지 않습니다.<br />
+      All Rights Reserved (단순 열람·개인 사용 한정) · 모든 계산은 브라우저 로컬에서만 수행됩니다.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'med_recovery_calc_v1';
+      const THEME_KEY = 'med_recovery_theme';
+
+      const GOAL_META = {
+        balanced: {
+          label: '균형 최적',
+          desc: '정액량(35%) · 발기/신경 회복(35%) · 민감도(30%)의 균형을 맞춘 권장 타이밍입니다.',
+          weights: { v: 0.35, e: 0.35, s: 0.30 },
+          targetScore: 90,
+          caption: '정액량·발기력·민감도 균형 피크'
+        },
+        peak: {
+          label: '최대 쾌감',
+          desc: '정액량 충전(45%)과 도파민 민감도(35%) 비중을 높여 사정량과 쾌감을 극대화합니다.',
+          weights: { v: 0.45, e: 0.20, s: 0.35 },
+          targetScore: 94,
+          caption: '정액량·쾌감 최대치 근접 구간'
+        },
+        prostate: {
+          label: '전립선 균형',
+          desc: '발기·신경 회복(45%) 중심으로 Rider et al.(2016)의 월 15~21회권과 조화를 이루는 주기입니다.',
+          weights: { v: 0.25, e: 0.45, s: 0.30 },
+          targetScore: 84,
+          caption: '과도한 금욕 방지 · 전립선 건강 균형'
+        }
+      };
+
+      const el = {
+        btnTheme: document.getElementById('btn-theme'),
+        themeIcon: document.getElementById('theme-icon'),
+        themeLabel: document.getElementById('theme-label'),
+        lastTime: document.getElementById('last-time'),
+        elapsedBadge: document.getElementById('elapsed-badge'),
+        age: document.getElementById('age'),
+        ageVal: document.getElementById('age-val'),
+        height: document.getElementById('height'),
+        weight: document.getElementById('weight'),
+        bmiBadge: document.getElementById('bmi-badge'),
+        exercise: document.getElementById('exercise'),
+        sleep: document.getElementById('sleep'),
+        stress: document.getElementById('stress'),
+        hydration: document.getElementById('hydration'),
+        substance: document.getElementById('substance'),
+        goalDesc: document.getElementById('goal-desc'),
+        optimalDatetime: document.getElementById('optimal-datetime'),
+        optimalSub: document.getElementById('optimal-sub'),
+        statusPill: document.getElementById('status-pill'),
+        countdownText: document.getElementById('countdown-text'),
+        minHoursLabel: document.getElementById('min-hours-label'),
+        minDatetime: document.getElementById('min-datetime'),
+        optHoursLabel: document.getElementById('opt-hours-label'),
+        optDatetimeMini: document.getElementById('opt-datetime-mini'),
+        optScoreCaption: document.getElementById('opt-score-caption'),
+        maxHoursLabel: document.getElementById('max-hours-label'),
+        maxDatetime: document.getElementById('max-datetime'),
+        gaugeArc: document.getElementById('gauge-arc'),
+        gaugeScore: document.getElementById('gauge-score'),
+        gaugeLevelText: document.getElementById('gauge-level-text'),
+        simTimeReadout: document.getElementById('sim-time-readout'),
+        meterComparison: document.getElementById('meter-comparison'),
+        levelSegments: Array.from(document.querySelectorAll('#level-segments .level-seg')),
+        volReadout: document.getElementById('vol-readout'),
+        volBar: document.getElementById('vol-bar'),
+        erectReadout: document.getElementById('erect-readout'),
+        erectBar: document.getElementById('erect-bar'),
+        sensReadout: document.getElementById('sens-readout'),
+        sensBar: document.getElementById('sens-bar'),
+        simHours: document.getElementById('sim-hours'),
+        simSliderLabel: document.getElementById('sim-slider-label'),
+        verdictBox: document.getElementById('verdict-box'),
+        chart: document.getElementById('recovery-chart'),
+        factorList: document.getElementById('factor-list'),
+        modelDebug: document.getElementById('model-debug'),
+        btnReset: document.getElementById('btn-reset'),
+        btnSimNow: document.getElementById('btn-sim-now'),
+        btnSimOpt: document.getElementById('btn-sim-opt')
+      };
+
+      let state = {
+        recentCount: 1,
+        goal: 'balanced',
+        simMode: 'opt',
+        simHoursValue: 56
+      };
+
+      let lastComputed = null;
+
+      // Theme management (manual toggle: light / dark, falling back to OS preference)
+      function getEffectiveTheme() {
+        const attr = document.documentElement.getAttribute('data-theme');
+        if (attr === 'light' || attr === 'dark') return attr;
+        return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+
+      function syncThemeButton() {
+        const mode = getEffectiveTheme();
+        el.themeIcon.textContent = mode === 'dark' ? '☀' : '☾';
+        el.themeLabel.textContent = mode === 'dark' ? '라이트' : '다크';
+      }
+
+      el.btnTheme.addEventListener('click', () => {
+        const next = getEffectiveTheme() === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+        syncThemeButton();
+      });
+
+      if (window.matchMedia) {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        if (mq.addEventListener) mq.addEventListener('change', syncThemeButton);
+      }
+
+      function pad(n) { return String(n).padStart(2, '0'); }
+
+      function toLocalInputString(date) {
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+      }
+
+      function formatKoDateTime(date) {
+        const days = ['일', '월', '화', '수', '목', '금', '토'];
+        return `${date.getFullYear()}.${pad(date.getMonth() + 1)}.${pad(date.getDate())} (${days[date.getDay()]}) ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+      }
+
+      function formatShortDateTime(date) {
+        const days = ['일', '월', '화', '수', '목', '금', '토'];
+        return `${pad(date.getMonth() + 1)}/${pad(date.getDate())}(${days[date.getDay()]}) ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+      }
+
+      function formatDurationHours(hours) {
+        const totalMin = Math.round(Math.max(0, hours) * 60);
+        const d = Math.floor(totalMin / 1440);
+        const h = Math.floor((totalMin % 1440) / 60);
+        const m = totalMin % 60;
+        if (d > 0) return `${d}일 ${h}시간`;
+        if (h > 0) return m > 0 ? `${h}시간 ${m}분` : `${h}시간`;
+        return `${m}분`;
+      }
+
+      function formatCountdown(ms) {
+        if (ms <= 0) return '도달 완료';
+        const totalSec = Math.floor(ms / 1000);
+        const d = Math.floor(totalSec / 86400);
+        const h = Math.floor((totalSec % 86400) / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        if (d > 0) return `${d}일 ${pad(h)}:${pad(m)}:${pad(s)} 남음`;
+        return `${pad(h)}:${pad(m)}:${pad(s)} 남음`;
+      }
+
+      function getDefaults() {
+        return {
+          lastTime: toLocalInputString(new Date(Date.now() - 18 * 3600 * 1000)),
+          age: 28,
+          height: 175,
+          weight: 72,
+          exercise: '2',
+          sleep: '2',
+          stress: '1',
+          hydration: '1',
+          substance: '0',
+          recentCount: 1,
+          goal: 'balanced'
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            lastTime: el.lastTime.value,
+            age: Number(el.age.value),
+            height: Number(el.height.value),
+            weight: Number(el.weight.value),
+            exercise: el.exercise.value,
+            sleep: el.sleep.value,
+            stress: el.stress.value,
+            hydration: el.hydration.value,
+            substance: el.substance.value,
+            recentCount: state.recentCount,
+            goal: state.goal
+          }));
+        } catch (e) {}
+      }
+
+      function loadState() {
+        const def = getDefaults();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return def;
+          return Object.assign({}, def, JSON.parse(raw));
+        } catch (e) {
+          return def;
+        }
+      }
+
+      function syncToggleButtons() {
+        document.querySelectorAll('.recent-btn').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.recentCount) === state.recentCount);
+        });
+        document.querySelectorAll('.goal-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.goal === state.goal);
+        });
+        el.goalDesc.textContent = GOAL_META[state.goal].desc;
+      }
+
+      function applyInputValues(vals) {
+        el.lastTime.value = vals.lastTime;
+        el.age.value = vals.age;
+        el.ageVal.textContent = vals.age;
+        el.height.value = vals.height;
+        el.weight.value = vals.weight;
+        el.exercise.value = vals.exercise;
+        el.sleep.value = vals.sleep;
+        el.stress.value = vals.stress;
+        el.hydration.value = vals.hydration;
+        el.substance.value = vals.substance;
+        state.recentCount = Number(vals.recentCount) || 1;
+        state.goal = GOAL_META[vals.goal] ? vals.goal : 'balanced';
+        syncToggleButtons();
+      }
+
+      function buildParams() {
+        const age = Math.min(75, Math.max(18, Number(el.age.value) || 28));
+        const height = Math.min(220, Math.max(140, Number(el.height.value) || 175));
+        const weight = Math.min(160, Math.max(40, Number(el.weight.value) || 72));
+        const bmi = weight / Math.pow(height / 100, 2);
+
+        const exercise = Number(el.exercise.value);
+        const sleep = Number(el.sleep.value);
+        const stress = Number(el.stress.value);
+        const hydration = Number(el.hydration.value);
+        const substance = Number(el.substance.value);
+        const recentCount = state.recentCount;
+        const factors = [];
+
+        let vMax = 3.85 - Math.max(0, age - 25) * 0.028;
+        let tauVol = 36 + Math.max(0, age - 20) * 0.55;
+        let tauErect = 5.5 + Math.pow(Math.max(0, age - 18) / 14, 1.45) * 7.2;
+        let tauSens = 24 + Math.max(0, age - 22) * 0.42;
+
+        const r0Vol = recentCount === 1 ? 0.14 : recentCount === 2 ? 0.07 : 0.03;
+        const r0Sens = recentCount === 1 ? 0.20 : recentCount === 2 ? 0.10 : 0.04;
+
+        if (recentCount === 2) {
+          tauErect *= 1.38; tauSens *= 1.22;
+          factors.push({ tone: 'warn', text: '최근 24시간 2회 사정: 정낭액 잔량이 감소하고 불응기(프로락틴 누적)가 약 +38% 연장됩니다.' });
+        } else if (recentCount >= 3) {
+          tauErect *= 1.82; tauSens *= 1.45;
+          factors.push({ tone: 'bad', text: '최근 24시간 3회 이상 사정: 정액량 고갈 및 신경내분비 피로로 회복 시간이 약 +82% 길어집니다.' });
+        } else {
+          factors.push({ tone: 'good', text: '최근 24시간 1회 사정: 표준 회복 곡선으로 시작합니다.' });
+        }
+
+        if (age <= 29) {
+          factors.push({ tone: 'good', text: `만 ${age}세: 혈관 탄력 및 도파민·테스토스테론 회복 속도가 빠른 연령대입니다.` });
+        } else if (age <= 44) {
+          factors.push({ tone: 'info', text: `만 ${age}세: 20대 대비 불응기가 점진적으로 길어지므로 충분한 휴식 간격이 만족도에 유리합니다.` });
+        } else {
+          factors.push({ tone: 'warn', text: `만 ${age}세: 자연스러운 호르몬·미세혈관 변화로 신경내분비 회복 시간이 더 필요하도록 보정되었습니다.` });
+        }
+
+        let bmiLabel = '정상', bmiTone = 'good';
+        if (bmi < 18.5) {
+          bmiLabel = '저체중'; bmiTone = 'info';
+          tauVol *= 1.05; tauErect *= 1.04;
+          factors.push({ tone: 'info', text: `BMI ${bmi.toFixed(1)} (저체중): 영양 부족 시 정액 회복이 소폭 느려질 수 있습니다.` });
+        } else if (bmi < 25) {
+          bmiLabel = '정상'; bmiTone = 'good';
+        } else if (bmi < 30) {
+          bmiLabel = '과체중'; bmiTone = 'warn';
+          tauErect *= 1.12; tauVol *= 1.05;
+          factors.push({ tone: 'warn', text: `BMI ${bmi.toFixed(1)} (과체중): 말초 혈류 효율 저하를 반영해 발기 회복 시간이 약 +12% 보정되었습니다.` });
+        } else {
+          bmiLabel = '비만'; bmiTone = 'bad';
+          tauErect *= 1.28; tauVol *= 1.12; vMax *= 0.93;
+          factors.push({ tone: 'bad', text: `BMI ${bmi.toFixed(1)} (비만): 혈관 내피기능 저하로 회복 시간이 약 +28% 연장됩니다.` });
+        }
+
+        tauErect *= [1.18, 1.04, 0.89, 0.84][exercise];
+        tauVol *= [1.06, 1.02, 0.95, 0.93][exercise];
+        if (exercise >= 2) {
+          factors.push({ tone: 'good', text: '규칙적 운동: 골반 혈류와 산화질소(NO) 합성 효율이 높아 회복 시간이 단축됩니다.' });
+        } else if (exercise === 0) {
+          factors.push({ tone: 'warn', text: '운동 부족: 심폐·혈관 회복력 저하로 발기 회복 시간이 약 +18% 연장되었습니다.' });
+        }
+
+        tauErect *= [1.28, 1.12, 1.0, 0.96][sleep];
+        tauSens *= [1.22, 1.08, 1.0, 0.97][sleep];
+        vMax *= [0.91, 0.96, 1.0, 1.02][sleep];
+        if (sleep <= 1) {
+          factors.push({ tone: 'warn', text: '수면 부족: 야간 테스토스테론 분비 피크 감소로 신경 회복과 쾌감 지수가 저하됩니다.' });
+        }
+
+        tauErect *= [0.94, 1.0, 1.18, 1.38][stress];
+        tauSens *= [0.93, 1.0, 1.15, 1.32][stress];
+        if (stress >= 2) {
+          factors.push({ tone: 'warn', text: '높은 스트레스: 코르티솔 상승으로 도파민 민감도 회복과 발기 반응이 지연됩니다.' });
+        }
+
+        vMax *= [0.87, 1.0, 1.06][hydration];
+        if (hydration === 0) {
+          factors.push({ tone: 'warn', text: '수분 섭취 부족: 정낭액 분비량 저하를 반영해 최대 추정 정액량이 약 -13% 조정되었습니다.' });
+        } else if (hydration === 2) {
+          factors.push({ tone: 'good', text: '충분한 수분 섭취: 정액량 생성에 유리한 조건(+6%)이 반영되었습니다.' });
+        }
+
+        tauErect *= [1.0, 1.05, 1.22, 1.32][substance];
+        tauVol *= [1.0, 1.03, 1.12, 1.15][substance];
+        vMax *= [1.0, 0.98, 0.93, 0.89][substance];
+        if (substance === 2) {
+          factors.push({ tone: 'warn', text: '잦은 음주: 중추신경계 억제 및 탈수 영향으로 회복 시간이 연장됩니다.' });
+        } else if (substance === 3) {
+          factors.push({ tone: 'bad', text: '흡연: 니코틴 혈관수축 효과로 발기 회복 시간(+32%)과 정액량(-11%)에 부정적 보정이 적용됩니다.' });
+        }
+
+        return {
+          age, bmi, bmiLabel, bmiTone,
+          vMax: Math.max(1.8, Math.min(4.8, vMax)),
+          tauVol: Math.max(24, Math.min(96, tauVol)),
+          tauErect: Math.max(4, Math.min(72, tauErect)),
+          tauSens: Math.max(16, Math.min(96, tauSens)),
+          r0Vol, r0Sens,
+          goal: state.goal,
+          factors
+        };
+      }
+
+      function evalAt(tHours, p) {
+        const t = Math.max(0, tHours);
+        const w = GOAL_META[p.goal].weights;
+        const volFrac = 1 - (1 - p.r0Vol) * Math.exp(-t / p.tauVol);
+        const volPct = Math.min(100, Math.max(0, volFrac * 100));
+        const volMl = p.vMax * volFrac;
+        const erectPct = Math.min(100, Math.max(0, (1 - 0.94 * Math.exp(-t / p.tauErect)) * 100));
+        let sensFrac = 1 - (1 - p.r0Sens) * Math.exp(-t / p.tauSens);
+        if (p.goal === 'prostate' && t > 120) {
+          sensFrac = Math.max(0.82, sensFrac - (t - 120) * 0.0018);
+        }
+        const sensPct = Math.min(100, Math.max(0, sensFrac * 100));
+        const score = Math.min(100, Math.max(0, w.v * volPct + w.e * erectPct + w.s * sensPct));
+        return { t, volPct, volMl, erectPct, sensPct, score };
+      }
+
+      function getLevelMeta(score) {
+        if (score < 40) return { level: 'Lv.1', label: '고갈 · 회복 초기', color: 'var(--error)' };
+        if (score < 60) return { level: 'Lv.2', label: '미흡 · 다소 아쉬움', color: 'var(--warning)' };
+        if (score < 76) return { level: 'Lv.3', label: '보통 · 무난함', color: 'var(--chart-2)' };
+        if (score < 89) return { level: 'Lv.4', label: '우수 · 만족 높음', color: 'var(--primary)' };
+        return { level: 'Lv.5', label: '최상 · 피크 구간', color: 'var(--success)' };
+      }
+
+      function getVerdict(m, optHours, p) {
+        const diffH = optHours - m.t;
+        if (m.t < 6) {
+          return `사정 직후 회복 초기 구간입니다. 지금 사정하면 예상 정액량이 약 <strong>${m.volMl.toFixed(1)}mL (${Math.round(m.volPct)}%)</strong>에 그치며, 발기 유지력과 쾌감도 크게 낮아질 수 있습니다. 최소 <strong>${formatDurationHours(Math.max(0, diffH))}</strong> 이상 휴식을 권장합니다.`;
+        }
+        if (m.score < 75) {
+          return `아직 정액량(${Math.round(m.volPct)}%)과 신경 민감도(${Math.round(m.sensPct)}%)가 충전 중입니다. 최적 권장 시점까지 <strong>${formatDurationHours(Math.max(0, diffH))}</strong> 더 기다리면 쾌감 지수가 한 단계 이상 높아집니다.`;
+        }
+        if (m.score < 89) {
+          if (diffH > 4) {
+            return `기본 컨디션은 충분히 회복된 <strong>양호 구간</strong>입니다. 다만 약 <strong>${formatDurationHours(diffH)}</strong> 더 기다리면 정액량과 민감도가 최적 피크(${GOAL_META[p.goal].targetScore}점대)에 도달합니다.`;
+          }
+          return `거의 최적 구간에 도달했습니다! 현재 상태에서도 만족스러운 발기력과 정액량(약 <strong>${m.volMl.toFixed(1)}mL</strong>)을 기대할 수 있습니다.`;
+        }
+        if (m.t > 144) {
+          return `정액량(약 <strong>${m.volMl.toFixed(1)}mL</strong>)과 쾌감 지수가 <strong>최대 포화 구간</strong>에 도달했습니다. WHO 기준 7일(168시간)을 넘어 과도하게 오래 금욕하면 정자 운동성 저하 및 산화스트레스가 증가할 수 있으므로 적절한 배출이 권장됩니다.`;
+        }
+        return `<strong style="color:var(--success);">★ 최적의 타이밍(피크 구간)</strong>입니다! 정액량 약 <strong>${m.volMl.toFixed(1)}mL (${Math.round(m.volPct)}%)</strong>, 발기·신경 회복률 <strong>${Math.round(m.erectPct)}%</strong>로 가장 높은 만족도가 기대됩니다.`;
+      }
+
+      function findThresholdHours(p, target) {
+        for (let h = 1; h <= 240; h += 0.5) {
+          if (evalAt(h, p).score >= target) return h;
+        }
+        return 168;
+      }
+
+      function findOptimalHours(p) {
+        const raw = findThresholdHours(p, GOAL_META[p.goal].targetScore);
+        if (p.goal === 'prostate') return Math.min(84, Math.max(32, raw));
+        if (p.goal === 'peak') return Math.min(168, Math.max(72, raw));
+        return Math.min(144, Math.max(44, raw));
+      }
+
+      function renderChart(p, nowHours, optHours, simHours) {
+        const W = 680, H = 260, padL = 44, padR = 20, padT = 20, padB = 34;
+        const cw = W - padL - padR, ch = H - padT - padB, maxH = 168;
+        const xOf = h => padL + (Math.min(maxH, Math.max(0, h)) / maxH) * cw;
+        const yOf = v => padT + (1 - Math.min(100, Math.max(0, v)) / 100) * ch;
+
+        let pathScore = '', pathVol = '', pathErect = '';
+        for (let h = 0; h <= maxH; h += 2) {
+          const m = evalAt(h, p);
+          const cmd = h === 0 ? 'M' : 'L';
+          pathScore += `${cmd}${xOf(h).toFixed(1)},${yOf(m.score).toFixed(1)} `;
+          pathVol += `${cmd}${xOf(h).toFixed(1)},${yOf(m.volPct).toFixed(1)} `;
+          pathErect += `${cmd}${xOf(h).toFixed(1)},${yOf(m.erectPct).toFixed(1)} `;
+        }
+
+        const optM = evalAt(optHours, p), simM = evalAt(simHours, p);
+        let grid = '', xTicks = '';
+        [0, 25, 50, 75, 100].forEach(v => {
+          const y = yOf(v);
+          grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="${v === 0 ? '' : '3,3'}" stroke-width="1" />`;
+          grid += `<text x="${padL - 8}" y="${y + 4}" font-size="12" fill="var(--muted-foreground)" text-anchor="end">${v}%</text>`;
+        });
+        [0, 24, 48, 72, 96, 120, 144, 168].forEach(h => {
+          const x = xOf(h);
+          xTicks += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="var(--border)" stroke-opacity="0.4" stroke-width="1" />`;
+          xTicks += `<text x="${x}" y="${H - 12}" font-size="12" fill="var(--muted-foreground)" text-anchor="middle">${h === 0 ? '0h' : (h / 24) + '일'}</text>`;
+        });
+
+        const whoX = xOf(48), whoW = xOf(168) - whoX;
+        const optX = xOf(optHours), optY = yOf(optM.score);
+        const simX = xOf(simHours), simY = yOf(simM.score);
+        const nowX = xOf(Math.min(maxH, Math.max(0, nowHours)));
+        const optAnchor = optHours > 130 ? 'end' : 'start';
+        const optTx = optHours > 130 ? optX - 8 : optX + 8;
+
+        el.chart.innerHTML = `
+          <rect x="${whoX}" y="${padT}" width="${whoW}" height="${ch}" fill="var(--primary)" fill-opacity="0.08" />
+          <text x="${W - padR - 6}" y="${padT + 15}" font-size="12" fill="var(--primary)" text-anchor="end" font-weight="600">WHO 금욕 기준 (2~7일)</text>
+          ${xTicks}${grid}
+          <path d="${pathErect}" fill="none" stroke="var(--chart-3)" stroke-width="2" stroke-dasharray="5,4" stroke-linecap="round" />
+          <path d="${pathVol}" fill="none" stroke="var(--chart-2)" stroke-width="2.2" stroke-linecap="round" />
+          <path d="${pathScore}" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round" />
+          ${nowHours >= 0 && nowHours <= maxH ? `
+            <line x1="${nowX}" y1="${padT}" x2="${nowX}" y2="${H - padB}" stroke="var(--muted-foreground)" stroke-width="1.5" stroke-dasharray="3,3" />
+            <text x="${nowX}" y="${padT - 5}" font-size="12" fill="var(--muted-foreground)" text-anchor="middle" font-weight="600">현재</text>
+          ` : ''}
+          <line x1="${optX}" y1="${optY}" x2="${optX}" y2="${H - padB}" stroke="var(--success)" stroke-width="1.5" stroke-dasharray="2,2" />
+          <circle cx="${optX}" cy="${optY}" r="5.5" fill="var(--success)" stroke="var(--card)" stroke-width="2" />
+          <text x="${optTx}" y="${Math.max(padT + 14, optY - 8)}" font-size="12" fill="var(--success)" font-weight="700" text-anchor="${optAnchor}">최적 ${Math.round(optM.score)}점</text>
+          <line x1="${simX}" y1="${padT}" x2="${simX}" y2="${H - padB}" stroke="var(--foreground)" stroke-width="1.5" stroke-opacity="0.55" />
+          <circle cx="${simX}" cy="${simY}" r="6" fill="var(--primary)" stroke="var(--card)" stroke-width="2.5" />
+          <circle cx="${simX}" cy="${yOf(simM.volPct)}" r="4" fill="var(--chart-2)" stroke="var(--card)" stroke-width="1.5" />
+          <circle cx="${simX}" cy="${yOf(simM.erectPct)}" r="4" fill="var(--chart-3)" stroke="var(--card)" stroke-width="1.5" />
+        `;
+      }
+
+      function updateMeterAndSim(p, lastDate, optHours, nowHours) {
+        let simH = state.simHoursValue;
+        if (state.simMode === 'opt') simH = Math.round(optHours);
+        else if (state.simMode === 'now') simH = Math.min(168, Math.max(0, Math.round(nowHours)));
+        simH = Math.min(168, Math.max(0, simH));
+        state.simHoursValue = simH;
+        el.simHours.value = simH;
+
+        const simM = evalAt(simH, p), nowM = evalAt(nowHours, p), lv = getLevelMeta(simM.score);
+
+        el.btnSimNow.classList.toggle('btn-primary', state.simMode === 'now');
+        el.btnSimOpt.classList.toggle('btn-primary', state.simMode === 'opt');
+
+        const arcLen = 289.03;
+        el.gaugeArc.setAttribute('stroke-dashoffset', (arcLen * (1 - simM.score / 100)).toFixed(2));
+        el.gaugeArc.setAttribute('stroke', lv.color);
+        el.gaugeScore.textContent = Math.round(simM.score);
+        el.gaugeLevelText.textContent = `${lv.level} · ${lv.label}`;
+        el.gaugeLevelText.setAttribute('fill', lv.color);
+
+        const simDate = new Date(lastDate.getTime() + simH * 3600 * 1000);
+        const modeTag = state.simMode === 'opt' ? '최적 권장 시점' : state.simMode === 'now' ? '현재 시점' : '시뮬레이션 시점';
+        el.simTimeReadout.textContent = `${modeTag}: ${formatShortDateTime(simDate)}`;
+        el.simSliderLabel.textContent = `사정 후 ${formatDurationHours(simH)} (${simH}시간)`;
+
+        const filledCount = Math.round(simM.score / 10);
+        el.levelSegments.forEach((seg, idx) => {
+          if (idx < filledCount) {
+            seg.style.backgroundColor = lv.color;
+            seg.style.opacity = String(0.68 + (idx / 9) * 0.32);
+          } else {
+            seg.style.backgroundColor = 'var(--secondary)';
+            seg.style.opacity = '1';
+          }
+        });
+
+        const diffVsNow = Math.round(simM.score) - Math.round(nowM.score);
+        el.meterComparison.textContent = state.simMode === 'now'
+          ? `현재 예상치 ${Math.round(nowM.score)}점`
+          : `현재(${Math.round(nowM.score)}점) 대비 ${diffVsNow >= 0 ? '+' : ''}${diffVsNow}점`;
+
+        el.volBar.style.width = `${simM.volPct.toFixed(1)}%`;
+        el.volReadout.textContent = `${simM.volMl.toFixed(2)} mL (${Math.round(simM.volPct)}%)`;
+        el.erectBar.style.width = `${simM.erectPct.toFixed(1)}%`;
+        el.erectReadout.textContent = `${Math.round(simM.erectPct)}%`;
+        el.sensBar.style.width = `${simM.sensPct.toFixed(1)}%`;
+        el.sensReadout.textContent = `${Math.round(simM.sensPct)}%`;
+
+        el.verdictBox.innerHTML = getVerdict(simM, optHours, p);
+        renderChart(p, nowHours, optHours, simH);
+      }
+
+      function renderFactors(p) {
+        const toneColor = { good: 'var(--success)', info: 'var(--primary)', warn: 'var(--warning)', bad: 'var(--error)' };
+        el.factorList.innerHTML = p.factors.map(f => `
+          <li>
+            <span class="dot" style="margin-top:6px; background:${toneColor[f.tone] || 'var(--primary)'};"></span>
+            <span>${f.text}</span>
+          </li>
+        `).join('');
+        el.bmiBadge.textContent = `BMI ${p.bmi.toFixed(1)} · ${p.bmiLabel}`;
+        el.bmiBadge.style.color = toneColor[p.bmiTone];
+        el.bmiBadge.style.borderColor = toneColor[p.bmiTone];
+      }
+
+      function updateLiveClock() {
+        if (!lastComputed) return;
+        const { lastDate, optDate, optHours } = lastComputed;
+        const nowHours = Math.max(0, (Date.now() - lastDate.getTime()) / 3600000);
+        const remainingMs = optDate.getTime() - Date.now();
+        el.elapsedBadge.textContent = `경과 ${formatDurationHours(nowHours)}`;
+        el.countdownText.textContent = formatCountdown(remainingMs);
+
+        if (remainingMs <= 0) {
+          el.statusPill.textContent = '★ 최적 구간 도달';
+          el.statusPill.style.backgroundColor = 'var(--content)';
+          el.statusPill.style.border = '1px solid var(--success)';
+          el.statusPill.style.color = 'var(--success)';
+        } else if (nowHours >= optHours * 0.72) {
+          el.statusPill.textContent = '회복 후반 (양호)';
+          el.statusPill.style.backgroundColor = 'var(--primary)';
+          el.statusPill.style.border = '1px solid var(--primary)';
+          el.statusPill.style.color = 'var(--primary-foreground)';
+        } else {
+          el.statusPill.textContent = '생리 회복 중';
+          el.statusPill.style.backgroundColor = 'var(--secondary)';
+          el.statusPill.style.border = '1px solid var(--border)';
+          el.statusPill.style.color = 'var(--foreground)';
+        }
+      }
+
+      function recalculate() {
+        const p = buildParams();
+        const rawTime = el.lastTime.value ? new Date(el.lastTime.value) : new Date(Date.now() - 18 * 3600 * 1000);
+        const lastDate = isNaN(rawTime.getTime()) ? new Date(Date.now() - 18 * 3600 * 1000) : rawTime;
+        const nowHours = Math.max(0, (Date.now() - lastDate.getTime()) / 3600000);
+
+        const minHours = findThresholdHours(p, 75);
+        const optHours = findOptimalHours(p);
+        const maxHours = 144;
+
+        const minDate = new Date(lastDate.getTime() + minHours * 3600 * 1000);
+        const optDate = new Date(lastDate.getTime() + optHours * 3600 * 1000);
+        const maxDate = new Date(lastDate.getTime() + maxHours * 3600 * 1000);
+        const optM = evalAt(optHours, p);
+
+        el.ageVal.textContent = p.age;
+        el.optimalDatetime.textContent = formatKoDateTime(optDate);
+        el.optimalSub.textContent = `마지막 사정 후 ${formatDurationHours(optHours)} 시점 · 예상 쾌감 ${Math.round(optM.score)}점 (${getLevelMeta(optM.score).level}) · 추정 정액량 ${optM.volMl.toFixed(2)} mL`;
+        el.minHoursLabel.textContent = `+${formatDurationHours(minHours)}`;
+        el.minDatetime.textContent = formatShortDateTime(minDate);
+        el.optHoursLabel.textContent = `+${formatDurationHours(optHours)}`;
+        el.optDatetimeMini.textContent = formatShortDateTime(optDate);
+        el.optScoreCaption.textContent = `${GOAL_META[p.goal].caption} (약 ${Math.round(optM.score)}점)`;
+        el.maxHoursLabel.textContent = `+${formatDurationHours(maxHours)}`;
+        el.maxDatetime.textContent = formatShortDateTime(maxDate);
+        el.modelDebug.textContent = `Vmax=${p.vMax.toFixed(2)}mL, τ_vol=${p.tauVol.toFixed(1)}h, τ_erect=${p.tauErect.toFixed(1)}h, τ_sens=${p.tauSens.toFixed(1)}h, r0_vol=${p.r0Vol}`;
+
+        renderFactors(p);
+        updateMeterAndSim(p, lastDate, optHours, nowHours);
+        lastComputed = { p, lastDate, optDate, optHours };
+        updateLiveClock();
+        saveState();
+      }
+
+      [el.lastTime, el.age, el.height, el.weight, el.exercise, el.sleep, el.stress, el.hydration, el.substance].forEach(node => {
+        node.addEventListener('input', recalculate);
+        node.addEventListener('change', recalculate);
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          el.lastTime.value = toLocalInputString(new Date(Date.now() - Number(btn.dataset.presetHours) * 3600 * 1000));
+          recalculate();
+        });
+      });
+
+      document.querySelectorAll('.recent-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.recentCount = Number(btn.dataset.recentCount);
+          syncToggleButtons();
+          recalculate();
+        });
+      });
+
+      document.querySelectorAll('.goal-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.goal = btn.dataset.goal;
+          state.simMode = 'opt';
+          syncToggleButtons();
+          recalculate();
+        });
+      });
+
+      el.simHours.addEventListener('input', () => {
+        state.simMode = 'manual';
+        state.simHoursValue = Number(el.simHours.value);
+        if (lastComputed) {
+          const nowHours = Math.max(0, (Date.now() - lastComputed.lastDate.getTime()) / 3600000);
+          updateMeterAndSim(lastComputed.p, lastComputed.lastDate, lastComputed.optHours, nowHours);
+        }
+      });
+
+      el.btnSimNow.addEventListener('click', () => {
+        state.simMode = 'now';
+        if (lastComputed) {
+          const nowHours = Math.max(0, (Date.now() - lastComputed.lastDate.getTime()) / 3600000);
+          updateMeterAndSim(lastComputed.p, lastComputed.lastDate, lastComputed.optHours, nowHours);
+        }
+      });
+
+      el.btnSimOpt.addEventListener('click', () => {
+        state.simMode = 'opt';
+        if (lastComputed) {
+          const nowHours = Math.max(0, (Date.now() - lastComputed.lastDate.getTime()) / 3600000);
+          updateMeterAndSim(lastComputed.p, lastComputed.lastDate, lastComputed.optHours, nowHours);
+        }
+      });
+
+      el.btnReset.addEventListener('click', () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        state.simMode = 'opt';
+        applyInputValues(getDefaults());
+        recalculate();
+      });
+
+      let isDraggingChart = false;
+      function scrubChart(evt) {
+        if (!lastComputed) return;
+        const rect = el.chart.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const svgX = ((clientX - rect.left) / rect.width) * 680;
+        const ratio = Math.min(1, Math.max(0, (svgX - 44) / (680 - 44 - 20)));
+        state.simMode = 'manual';
+        state.simHoursValue = Math.round(ratio * 168);
+        const nowHours = Math.max(0, (Date.now() - lastComputed.lastDate.getTime()) / 3600000);
+        updateMeterAndSim(lastComputed.p, lastComputed.lastDate, lastComputed.optHours, nowHours);
+      }
+
+      el.chart.addEventListener('mousedown', e => { isDraggingChart = true; scrubChart(e); });
+      window.addEventListener('mousemove', e => { if (isDraggingChart) scrubChart(e); });
+      window.addEventListener('mouseup', () => { isDraggingChart = false; });
+      el.chart.addEventListener('click', scrubChart);
+      el.chart.addEventListener('touchstart', scrubChart, { passive: true });
+      el.chart.addEventListener('touchmove', scrubChart, { passive: true });
+
+      syncThemeButton();
+      applyInputValues(loadState());
+      recalculate();
+      setInterval(updateLiveClock, 1000);
+    })();
+  </script>
+</body>
+</html>
